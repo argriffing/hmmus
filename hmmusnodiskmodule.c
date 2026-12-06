@@ -583,6 +583,16 @@ pretty_print_posterior_python(PyObject *self, PyObject *args)
   if (baum_read_buffers(&bm) < 0) {
     except = 1; goto end;
   }
+  if (strlen(obs) < bm.nobs) {
+    PyErr_SetString(HmmusnodiskError,
+        "the observation string is shorter than the posterior");
+    except = 1; goto end;
+  }
+  if (ncols < 1) {
+    PyErr_SetString(HmmusnodiskError,
+        "ncols should be positive");
+    except = 1; goto end;
+  }
   /* open the file for writing */
   fout = fopen(filename, "wt");
   if (fout == NULL) {
@@ -651,6 +661,16 @@ pretty_print_posterior_decoding_python(PyObject *self, PyObject *args)
   /* the number of states must be small */
   if (bm.nstates > 10) {
     PyErr_SetString(HmmusnodiskError, "too many states");
+    except = 1; goto end;
+  }
+  if (strlen(obs) < bm.nobs) {
+    PyErr_SetString(HmmusnodiskError,
+        "the observation string is shorter than the posterior");
+    except = 1; goto end;
+  }
+  if (ncols < 1) {
+    PyErr_SetString(HmmusnodiskError,
+        "ncols should be positive");
     except = 1; goto end;
   }
   /* open the file for writing */
