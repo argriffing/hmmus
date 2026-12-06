@@ -64,6 +64,11 @@ int TM_init_from_buffers(struct TM *ptm, Py_buffer *distn, Py_buffer *trans)
         "as the distribution vector");
     return -1;
   }
+  if (distn->shape[0] < 1) {
+    PyErr_SetString(HmmusbufError,
+        "the distribution vector should not be empty");
+    return -1;
+  }
   /* fill the TM struct */
   ptm->nstates = distn->shape[0];
   ptm->distn = (double *) distn->buf;
@@ -411,6 +416,11 @@ state_expectations_python(PyObject *self, PyObject *args)
   } else {
     got_expectations_buffer = 1;
   }
+  if (expectations_buffer.format[0] != 'd') {
+    PyErr_SetString(HmmusbufError,
+        "the expectations vector has the wrong data type");
+    except = 1; goto end;
+  }
   /* check the buffer shapes */
   if (expectations_buffer.ndim != 1)
   {
@@ -476,6 +486,16 @@ transition_expectations_python(PyObject *self, PyObject *args)
   } else {
     got_expectations_buffer = 1;
   }
+  if (trans_buffer.format[0] != 'd') {
+    PyErr_SetString(HmmusbufError,
+        "the transition matrix has the wrong data type");
+    except = 1; goto end;
+  }
+  if (expectations_buffer.format[0] != 'd') {
+    PyErr_SetString(HmmusbufError,
+        "the expectations matrix has the wrong data type");
+    except = 1; goto end;
+  }
   /* check the buffer shapes */
   if (trans_buffer.ndim != 2) {
     PyErr_SetString(HmmusbufError,
@@ -503,6 +523,11 @@ transition_expectations_python(PyObject *self, PyObject *args)
   {
     PyErr_SetString(HmmusbufError,
         "the transition and expectations matrices should be the same size");
+    except = 1; goto end;
+  }
+  if (expectations_buffer.shape[0] < 1) {
+    PyErr_SetString(HmmusbufError,
+        "the expectations matrix should not be empty");
     except = 1; goto end;
   }
   /* run the algorithm */
@@ -557,6 +582,11 @@ emission_expectations_python(PyObject *self, PyObject *args)
     except = 1; goto end;
   } else {
     got_expectations_buffer = 1;
+  }
+  if (expectations_buffer.format[0] != 'd') {
+    PyErr_SetString(HmmusbufError,
+        "the expectations matrix has the wrong data type");
+    except = 1; goto end;
   }
   /* check the buffer shapes */
   if (expectations_buffer.ndim != 2)
@@ -614,6 +644,11 @@ finite_alphabet_likelihoods_python(PyObject *self, PyObject *args)
     except = 1; goto end;
   } else {
     got_emission_buffer = 1;
+  }
+  if (emission_buffer.format[0] != 'd') {
+    PyErr_SetString(HmmusbufError,
+        "the emission matrix has the wrong data type");
+    except = 1; goto end;
   }
   /* check the buffer shapes */
   if (emission_buffer.ndim != 2)
